@@ -4,6 +4,7 @@ from datetime import datetime
 
 import cv2
 from DatabaseConnection import get_connection, record_attendance, session_attendance_list
+from RegistrarPage import RegistrarPage
 
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
@@ -321,17 +322,20 @@ class MainWindow(QMainWindow):
         self.role_page = RolePage()
         self.login_page = LoginPage()
         self.home_page = HomePage()
+        self.registrar_page = RegistrarPage()
 
         self.stack = QStackedWidget()
         self.stack.addWidget(self.role_page)
         self.stack.addWidget(self.login_page)
         self.stack.addWidget(self.home_page)
+        self.stack.addWidget(self.registrar_page)
         self.setCentralWidget(self.stack)
 
         self.role_page.role_selected.connect(self.show_login)
         self.login_page.back_requested.connect(self.show_roles)
         self.login_page.login_succeeded.connect(self.show_home)
         self.home_page.logout_requested.connect(self.show_roles)
+        self.registrar_page.logout_button.clicked.connect(self.show_roles)
 
     def show_roles(self):
         self.resize(440, 360)
@@ -343,6 +347,12 @@ class MainWindow(QMainWindow):
         self.stack.setCurrentWidget(self.login_page)
 
     def show_home(self, username, role):
+        if role == "Admin":
+            self.resize(1050, 800)
+            self.registrar_page.welcome.setText(f"Registrar Dashboard — {username}")
+            self.registrar_page.refresh_lists()
+            self.stack.setCurrentWidget(self.registrar_page)
+            return
         self.resize(460, 500)
         self.home_page.set_user(username, role)
         self.stack.setCurrentWidget(self.home_page)
