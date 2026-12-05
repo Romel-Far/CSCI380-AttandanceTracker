@@ -24,6 +24,29 @@ def get_connection():
     return connection 
 
 
+def check_credentials(username, password, role):
+    """Check credentials against the selected account table."""
+    role_fields = {
+        "Student": ("Students", "username", "student_password"),
+        "Professor": ("Professors", "username", "professor_password"),
+        "Admin": ("Registrar", "username", "registrar_password"),
+    }
+    fields = role_fields.get(role)
+    if not fields:
+        return False
+    table, username_column, password_column = fields
+    conn = get_connection()
+    if not conn or not conn.is_connected():
+        return False
+    cursor = conn.cursor()
+    try:
+        query = f"SELECT 1 FROM {table} WHERE {username_column} = %s AND {password_column} = %s LIMIT 1"
+        cursor.execute(query, (username, password))
+        return cursor.fetchone() is not None
+    finally:
+        cursor.close()
+
+
 # saves check ins to db or memory list if offline
 session_attendance_list = []
 
