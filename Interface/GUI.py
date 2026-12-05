@@ -3,7 +3,7 @@ import os
 from datetime import datetime
 
 import cv2
-from DatabaseConnection import get_connection, record_attendance, session_attendance_list
+from DatabaseConnection import get_connection, check_credentials, record_attendance, session_attendance_list
 from RegistrarPage import RegistrarPage
 
 from PyQt6.QtWidgets import (
