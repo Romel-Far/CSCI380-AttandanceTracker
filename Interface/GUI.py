@@ -335,7 +335,7 @@ class MainWindow(QMainWindow):
 
     def show_home(self, username, role):
         if role == "Admin":
-            self.resize(1050, 800)
+            self.resize(820, 600)
             self.registrar_page.welcome.setText(f"Registrar Dashboard — {username}")
             self.registrar_page.refresh_lists()
             self.stack.setCurrentWidget(self.registrar_page)
