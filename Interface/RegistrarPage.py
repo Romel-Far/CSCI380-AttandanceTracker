@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QTableWidget, QTableWidgetItem, QComboBox, QSpinBox, QMessageBox,
-    QGroupBox, QFormLayout)
+    QGroupBox, QFormLayout, QDialog)
 from DatabaseConnection import get_connection
 
 
@@ -46,21 +46,28 @@ class RegistrarPage(QWidget):
         self.low_attendance.horizontalHeader().setStretchLastSection(True)
         root.addWidget(self.low_attendance, 1)
 
-        actions = QHBoxLayout()
-        schedule_box = QGroupBox("Adjust student schedule")
-        schedule_form = QFormLayout(schedule_box)
+        action_row = QHBoxLayout()
+        self.adjust_schedule_button = QPushButton("Adjust Student Schedule")
+        self.create_class_button = QPushButton("Create Class")
+        action_row.addWidget(self.adjust_schedule_button)
+        action_row.addWidget(self.create_class_button)
+        root.addLayout(action_row)
+
+        self.schedule_dialog = QDialog(self)
+        self.schedule_dialog.setWindowTitle("Adjust Student Schedule")
+        schedule_layout = QFormLayout(self.schedule_dialog)
         self.student_id = QSpinBox()
         self.student_id.setRange(1, 2147483647)
         self.class_id = QComboBox()
         self.enroll_button = QPushButton("Add student to class")
         self.enroll_button.clicked.connect(self.enroll_student)
-        schedule_form.addRow("Student ID", self.student_id)
-        schedule_form.addRow("Class", self.class_id)
-        schedule_form.addRow(self.enroll_button)
-        actions.addWidget(schedule_box)
+        schedule_layout.addRow("Student ID", self.student_id)
+        schedule_layout.addRow("Class", self.class_id)
+        schedule_layout.addRow(self.enroll_button)
 
-        create_box = QGroupBox("Create class")
-        create_form = QFormLayout(create_box)
+        self.create_dialog = QDialog(self)
+        self.create_dialog.setWindowTitle("Create Class")
+        create_form = QFormLayout(self.create_dialog)
         self.class_name = QLineEdit()
         self.class_name.setPlaceholderText("Class name")
         self.class_level = QSpinBox()
@@ -75,8 +82,9 @@ class RegistrarPage(QWidget):
         create_form.addRow("Capacity", self.class_size)
         create_form.addRow("Professor", self.professor_id)
         create_form.addRow(self.create_button)
-        actions.addWidget(create_box)
-        root.addLayout(actions)
+
+        self.adjust_schedule_button.clicked.connect(self.schedule_dialog.show)
+        self.create_class_button.clicked.connect(self.create_dialog.show)
         self.status = QLabel("")
         root.addWidget(self.status)
         self.refresh_lists()
