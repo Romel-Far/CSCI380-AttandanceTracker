@@ -25,19 +25,6 @@ from QR.qr_generator import (
 from QR.qr_scanner import ScanCooldown, draw_qr_box, scan_frame
 
 
-# test accounts for now
-TEST_ACCOUNTS = {
-    "Student": ("abc", "123"),
-    "Professor": ("abc", "123"),
-    "Admin": ("abc", "123"),
-}
-
-
-def check_credentials(username, password, role):
-    """Return True if the username/password match the test account for this role."""
-    return TEST_ACCOUNTS.get(role) == (username, password)
-
-
 class RolePage(QWidget):
     role_selected = pyqtSignal(str)
 
