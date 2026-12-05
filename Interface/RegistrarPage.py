@@ -9,11 +9,11 @@ class RegistrarPage(QWidget):
     def __init__(self, parent=None):
         super().__init__()
         root = QVBoxLayout(self)
-        root.setContentsMargins(18, 16, 18, 16)
-        root.setSpacing(10)
+        root.setContentsMargins(10, 8, 10, 8)
+        root.setSpacing(6)
         header = QHBoxLayout()
         self.welcome = QLabel("Registrar Dashboard")
-        self.welcome.setStyleSheet("font-size: 20px; font-weight: bold;")
+        self.welcome.setStyleSheet("font-size: 16px; font-weight: bold;")
         self.logout_button = QPushButton("Log out")
         header.addWidget(self.welcome)
         header.addStretch()
@@ -23,6 +23,7 @@ class RegistrarPage(QWidget):
         search_row = QHBoxLayout()
         self.search_type = QComboBox()
         self.search_type.addItems(["Students", "Professors"])
+        self.search_type.currentTextChanged.connect(self.search_people)
         self.search_text = QLineEdit()
         self.search_text.setPlaceholderText("Search by name, ID, or email")
         self.search_button = QPushButton("Search")
@@ -37,14 +38,17 @@ class RegistrarPage(QWidget):
         self.people_table.setHorizontalHeaderLabels(["ID", "Name", "Email", "Grade / Department"])
         self.people_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.people_table.horizontalHeader().setStretchLastSection(True)
-        root.addWidget(self.people_table, 2)
+        self.people_table.setMinimumHeight(150)
+        self.people_table.setMaximumHeight(230)
+        root.addWidget(self.people_table, 3)
 
         root.addWidget(QLabel("Classes with lowest recorded attendance"))
         self.low_attendance = QTableWidget(0, 4)
         self.low_attendance.setHorizontalHeaderLabels(["Class", "Professor", "Attendance %", "Present / Records"])
         self.low_attendance.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.low_attendance.horizontalHeader().setStretchLastSection(True)
-        root.addWidget(self.low_attendance, 1)
+        self.low_attendance.setMaximumHeight(150)
+        root.addWidget(self.low_attendance, 2)
 
         action_row = QHBoxLayout()
         self.adjust_schedule_button = QPushButton("Adjust Student Schedule")
@@ -88,6 +92,7 @@ class RegistrarPage(QWidget):
         self.status = QLabel("")
         root.addWidget(self.status)
         self.refresh_lists()
+        self.search_people()
 
     def _connection(self):
         conn = get_connection()
@@ -111,15 +116,12 @@ class RegistrarPage(QWidget):
             self.professor_id.clear()
             for pid, name in cur.fetchall():
                 self.professor_id.addItem(f"{pid} — {name}", pid)
+            # Current Attandance schema has no class_id, so class-level attendance
+            # cannot be calculated yet. Show classes without inventing attendance data.
             cur.execute("""SELECT c.class_name, COALESCE(p.professor_name, 'Unassigned'),
-                COALESCE(ROUND(100 * SUM(a.student_confirmation = TRUE) /
-                    NULLIF(COUNT(a.Attendance_id), 0), 1), 0),
-                CONCAT(COALESCE(SUM(a.student_confirmation = TRUE), 0), ' / ', COUNT(a.Attendance_id))
+                'N/A', 'N/A'
                 FROM Classes c LEFT JOIN Professors p ON p.professor_id=c.professor_id
-                LEFT JOIN Attandance a ON a.class_id=c.class_id
-                GROUP BY c.class_id, c.class_name, p.professor_name
-                ORDER BY COALESCE(SUM(a.student_confirmation = TRUE) /
-                    NULLIF(COUNT(a.Attendance_id), 0), 0) ASC LIMIT 10""")
+                ORDER BY c.class_name LIMIT 10""")
             rows = cur.fetchall()
             self.low_attendance.setRowCount(len(rows))
             for r, row in enumerate(rows):
