@@ -1,16 +1,14 @@
 # CSCI 380 Attendance Tracker
 
-Class project for Introduction to Software Engineering (CSCI 380). A desktop attendance tracker built with Python, PyQt6, MySQL, OpenCV, and Pandas for Students, Professors, and the Registrar.
+Class project for Introduction to Software Engineering (CSCI 380). It's a desktop attendance tracker built with Python, PyQt6, MySQL, OpenCV, and Pandas for Students, Professors, and the Registrar.
 
 ## What Each Role Can Do
-- **Student**: See your own attendance history, overall attendance %, a warning if you drop below 75%, and your personal QR badge (view or save as PNG).
-- **Professor**: Pick your class and date, take roll call (`Present`, `Absent`, `Tardy`, `Excused`), scan student QR codes with the webcam (3-second cooldown + blocks duplicate daily check-ins), and export attendance to `.csv` or `.xlsx`.
-- **Registrar (Admin)**: Search students and professors, check class attendance rates (flags classes under 75%), manage schedules/classes, view the read-only `Audit_Logs` table, and export master reports.
+- Student: check your own attendance history, overall attendance %, a warning if you drop below 75%, and your personal QR badge (view or save as PNG).
+- Professor: pick your class and date, take roll call (`Present`, `Absent`, `Tardy`, `Excused`), scan student QR codes with the webcam (3-second cooldown + blocks duplicate daily check-ins), and export attendance to `.csv` or `.xlsx`.
+- Registrar (Admin): search students and professors, check class attendance rates (flags classes under 75%), manage schedules/classes, view the read-only `Audit_Logs` table, and export master reports.
 
 ## Security & Database Notes
-- Passwords are hashed with **Argon2id** (`argon2-cffi`).
-- All SQL queries use `%s` parameterization to block SQL injection.
-- Database login details live in `.env` (not committed to git), and the app uses a restricted `attendance_app` MySQL user that cannot edit or delete `Audit_Logs`.
+Passwords are hashed with Argon2id (`argon2-cffi`), and all SQL queries use `%s` parameterization to block SQL injection. Database login details live in `.env` (not committed to git), and the app connects through a restricted `attendance_app` MySQL user that cannot edit or delete `Audit_Logs`.
 
 ## Setup
 1. Install Python packages:
@@ -38,6 +36,6 @@ Class project for Introduction to Software Engineering (CSCI 380). A desktop att
 ## Demo Logins
 | Role | Username / Email | Password |
 |---|---|---|
-| **Student** | `james.wilson@school.edu` | `StudentDemo123!` |
-| **Professor** | `manderson@school.edu` | `DemoPass123!` |
-| **Admin (Registrar)** | `Amanda Lewis` | `RegistrarDemo123!` |
+| Student | `james.wilson@school.edu` | `StudentDemo123!` |
+| Professor | `manderson@school.edu` | `DemoPass123!` |
+| Admin (Registrar) | `Amanda Lewis` | `RegistrarDemo123!` |

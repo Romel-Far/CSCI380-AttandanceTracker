@@ -114,7 +114,7 @@ class ProfessorPage(QWidget):
     def load_professor(self, professor_id, professor_name):
         self.professor_id = professor_id
         self.professor_name = professor_name
-        self.welcome.setText(f"Professor Dashboard — {professor_name}")
+        self.welcome.setText(f"Professor Dashboard - {professor_name}")
         self.class_combo.blockSignals(True)
         self.class_combo.clear()
         for cls in get_professor_classes(professor_id):

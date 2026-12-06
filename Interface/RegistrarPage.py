@@ -131,7 +131,7 @@ class RegistrarPage(QWidget):
         QMessageBox.warning(self, "Registrar", str(error))
 
     def load_dashboard(self, username):
-        self.welcome.setText(f"Registrar Dashboard — {username}")
+        self.welcome.setText(f"Registrar Dashboard - {username}")
         self.refresh_lists()
         self.search_people()
 
@@ -142,11 +142,11 @@ class RegistrarPage(QWidget):
             cur.execute("SELECT class_id, class_name FROM Classes ORDER BY class_name")
             self.class_id.clear()
             for cid, name in cur.fetchall():
-                self.class_id.addItem(f"{cid} — {name}", cid)
+                self.class_id.addItem(f"{cid} - {name}", cid)
             cur.execute("SELECT professor_id, professor_name FROM Professors ORDER BY professor_name")
             self.professor_id.clear()
             for pid, name in cur.fetchall():
-                self.professor_id.addItem(f"{pid} — {name}", pid)
+                self.professor_id.addItem(f"{pid} - {name}", pid)
             cur.close()
             self.load_class_summary()
         except Exception as error:

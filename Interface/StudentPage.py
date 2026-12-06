@@ -71,7 +71,7 @@ class StudentPage(QWidget):
     def load_student(self, student_id, student_name):
         self.student_id = student_id
         self.student_name = student_name
-        self.welcome.setText(f"Student Dashboard — {student_name} (ID: {student_id})")
+        self.welcome.setText(f"Student Dashboard - {student_name} (ID: {student_id})")
         self.load_attendance()
         self.make_qr_badge()
 
