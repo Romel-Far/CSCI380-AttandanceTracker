@@ -24,8 +24,14 @@ Multi-role desktop Attendance Tracker built with **Python**, **PyQt6**, **MySQL*
    ```powershell
    python Database/migrate_passwords.py
    ```
-   *(Default demo student password is `StudentDemo123!`; professors use `DemoPass123!`; registrars use `RegistrarDemo123!`.)*
 5. **Run the application:**
    ```powershell
    python Interface/GUI.py
    ```
+
+## Demo Logins
+| Role | Username / Email | Password |
+|---|---|---|
+| **Student** | `james.wilson@school.edu` | `StudentDemo123!` |
+| **Professor** | `manderson@school.edu` | `DemoPass123!` |
+| **Admin (Registrar)** | `Amanda Lewis` | `RegistrarDemo123!` |
