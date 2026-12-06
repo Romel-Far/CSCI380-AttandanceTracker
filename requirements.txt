@@ -4,3 +4,7 @@ qrcode
 Pillow
 mysql-connector-python
 numpy
+argon2-cffi
+pandas
+openpyxl
+python-dotenv
