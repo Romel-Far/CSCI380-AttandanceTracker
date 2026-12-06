@@ -1,14 +1,14 @@
--- Run after Attendance Tracker.sql and Registrar Migration.sql
--- Adds student passwords, attendance status enum, daily uniqueness,
--- immutable Audit_Logs, and a least-privilege application account.
+-- Run this after Attendance Tracker.sql and Registrar Migration.sql
+-- Adds student passwords, attendance statuses, daily duplicate protection,
+-- the Audit_Logs table, and the attendance_app MySQL user.
 
 USE Attandance_Tracker;
 
--- 1. Student login password storage (hashed via Argon2id by migrate_passwords.py)
+-- 1. Add password column for student logins (hashed with argon2 by migrate_passwords.py)
 ALTER TABLE Students
     ADD COLUMN student_password VARCHAR(255) NULL;
 
--- 2. Attendance status tracking & daily duplicate prevention
+-- 2. Add status column and block duplicate check-ins on the same day
 ALTER TABLE Attandance
     ADD COLUMN status ENUM('Present', 'Absent', 'Tardy', 'Excused') NOT NULL DEFAULT 'Present',
     ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
@@ -23,7 +23,7 @@ END;
 ALTER TABLE Attandance
     ADD CONSTRAINT uq_attendance_daily UNIQUE (student_id, class_id, attendance_date);
 
--- 3. Immutable Audit_Logs table (append-only for app user)
+-- 3. Audit_Logs table to track manual attendance edits
 CREATE TABLE IF NOT EXISTS Audit_Logs (
     audit_id INT AUTO_INCREMENT PRIMARY KEY,
     log_id INT NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS Audit_Logs (
         REFERENCES Students(student_id) ON DELETE CASCADE
 );
 
--- 4. Least-privilege application user (change password before production use)
+-- 4. App user with limited permissions (no UPDATE/DELETE on Audit_Logs)
 CREATE USER IF NOT EXISTS 'attendance_app'@'localhost' IDENTIFIED BY 'ChangeMe_App2026!';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'attendance_app'@'localhost';
 

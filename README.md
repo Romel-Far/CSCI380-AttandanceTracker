@@ -1,32 +1,38 @@
-# CSCI380-AttandanceTracker
+# CSCI 380 Attendance Tracker
 
-Multi-role desktop Attendance Tracker built with **Python**, **PyQt6**, **MySQL**, **Argon2id**, **OpenCV**, and **Pandas**.
+Class project for Introduction to Software Engineering (CSCI 380). A desktop attendance tracker built with Python, PyQt6, MySQL, OpenCV, and Pandas for Students, Professors, and the Registrar.
 
-## Features
-- **Role-Based Access Control (RBAC)**:
-  - **Student**: Read-only attendance history, overall percentage, `< 75%` low-attendance warning, and personal QR badge generator/exporter.
-  - **Professor**: Assigned class & date selector, rapid manual roll call (`Present`, `Absent`, `Tardy`, `Excused`), embedded non-blocking OpenCV QR scanner (`QTimer` 30ms, 3s cooldown, daily duplicate prevention), and CSV/Excel export.
-  - **Registrar (Admin)**: People search, class attendance oversight (`< 75%` flags), schedule/class management, read-only immutable `Audit_Logs` viewer, and master CSV/Excel export.
-- **Security**: Argon2id password hashing, parameterized SQL queries (`%s`), `.env` credential loading, least-privilege MySQL app account, and append-only `Audit_Logs`.
+## What Each Role Can Do
+- **Student**: See your own attendance history, overall attendance %, a warning if you drop below 75%, and your personal QR badge (view or save as PNG).
+- **Professor**: Pick your class and date, take roll call (`Present`, `Absent`, `Tardy`, `Excused`), scan student QR codes with the webcam (3-second cooldown + blocks duplicate daily check-ins), and export attendance to `.csv` or `.xlsx`.
+- **Registrar (Admin)**: Search students and professors, check class attendance rates (flags classes under 75%), manage schedules/classes, view the read-only `Audit_Logs` table, and export master reports.
+
+## Security & Database Notes
+- Passwords are hashed with **Argon2id** (`argon2-cffi`).
+- All SQL queries use `%s` parameterization to block SQL injection.
+- Database login details live in `.env` (not committed to git), and the app uses a restricted `attendance_app` MySQL user that cannot edit or delete `Audit_Logs`.
 
 ## Setup
-1. **Install dependencies:**
+1. Install Python packages:
    ```powershell
    pip install -r requirements.txt
    ```
-2. **Initialize MySQL database** (run in order as MySQL admin):
+2. Run the SQL scripts in order on your local MySQL server:
    - `Database/Attendance Tracker.sql`
    - `Database/Registrar Migration.sql`
    - `Database/Security_And_Audit_Migration.sql`
-3. **Configure `.env`:**
-   Copy `.env.example` to `.env` and set your MySQL credentials.
-4. **Hash demo passwords with Argon2id:**
+3. Copy `.env.example` to `.env` and fill in your MySQL settings.
+4. Hash the demo passwords in the database:
    ```powershell
    python Database/migrate_passwords.py
    ```
-5. **Run the application:**
+5. Start the app:
    ```powershell
    python Interface/GUI.py
+   ```
+6. Run the tests:
+   ```powershell
+   python -m unittest discover -s tests -v
    ```
 
 ## Demo Logins
