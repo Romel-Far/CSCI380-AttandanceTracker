@@ -1,27 +1,34 @@
 import os
+import bcrypt
 import mysql.connector
-from argon2 import PasswordHasher
 from dotenv import load_dotenv
 
 load_dotenv()
-hasher = PasswordHasher()
-DEFAULT_STUDENT_PW = "StudentDemo123!"
+
+# default demo passwords used when resetting or migrating accounts
+DEMO_PASSWORDS = {
+    "Students": "StudentDemo123!",
+    "Professors": "DemoPass123!",
+    "Registrar": "RegistrarDemo123!",
+}
 
 
-def hash_table_passwords(cursor, table, id_col, pw_col, default_pw=None):
-    # grab existing passwords and hash any that are still plaintext
+def hash_pw(plain_text):
+    return bcrypt.hashpw(plain_text.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def migrate_table(cursor, table, id_col, pw_col, default_pw):
+    # re-hash any non-bcrypt passwords (plaintext or old argon2) into bcrypt
     cursor.execute(f"SELECT {id_col}, {pw_col} FROM {table}")
-    count = 0
-    for row_id, pw in cursor.fetchall():
-        if pw and pw.startswith("$argon2"):
+    updated = 0
+    for row_id, current in cursor.fetchall():
+        if current and current.startswith("$2"):
             continue
-        raw = pw if pw else default_pw
-        if not raw:
-            continue
-        hashed = hasher.hash(raw)
+        raw = default_pw if (not current or current.startswith("$argon2")) else current
+        hashed = hash_pw(raw)
         cursor.execute(f"UPDATE {table} SET {pw_col} = %s WHERE {id_col} = %s", (hashed, row_id))
-        count += 1
-    return count
+        updated += 1
+    return updated
 
 
 def main():
@@ -34,11 +41,11 @@ def main():
     )
     cur = conn.cursor()
     try:
-        s_count = hash_table_passwords(cur, "Students", "student_id", "student_password", DEFAULT_STUDENT_PW)
-        p_count = hash_table_passwords(cur, "Professors", "professor_id", "professor_password")
-        r_count = hash_table_passwords(cur, "Registrar", "registrar_id", "registrar_password")
+        s_cnt = migrate_table(cur, "Students", "student_id", "student_password", DEMO_PASSWORDS["Students"])
+        p_cnt = migrate_table(cur, "Professors", "professor_id", "professor_password", DEMO_PASSWORDS["Professors"])
+        r_cnt = migrate_table(cur, "Registrar", "registrar_id", "registrar_password", DEMO_PASSWORDS["Registrar"])
         conn.commit()
-        print(f"Done hashing! Students: {s_count}, Professors: {p_count}, Registrar: {r_count}")
+        print(f"BCrypt hashed -> Students: {s_cnt}, Professors: {p_cnt}, Registrar: {r_cnt}")
     finally:
         cur.close()
         conn.close()
