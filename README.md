@@ -3,12 +3,12 @@
 Class project for Introduction to Software Engineering (CSCI 380). It's a desktop attendance tracker built with Python, PyQt6, MySQL, OpenCV, and Pandas for Students, Professors, and the Registrar.
 
 ## What Each Role Can Do
-- Student: check your own attendance history, overall attendance %, a warning if you drop below 75%, and your personal QR badge (view or save as PNG).
-- Professor: pick your class and date, take roll call (`Present`, `Absent`, `Tardy`, `Excused`), scan student QR codes with the webcam (3-second cooldown + blocks duplicate daily check-ins), and export attendance to `.csv` or `.xlsx`.
-- Registrar (Admin): search students and professors, check class attendance rates (flags classes under 75%), manage schedules/classes, view the read-only `Audit_Logs` table, and export master reports.
+- Student: view overall and per-class attendance charts, see a warning if attendance drops below 75%, contest Absent or Tardy records, and open an enlarged high-contrast QR badge for phone scanning.
+- Professor: pick a class and date, take roll call (`Present`, `Absent`, `Tardy`, `Excused`), scan student QR codes with the webcam (3-second cooldown + blocks duplicate daily check-ins), review student absence requests in the inbox side panel, and export attendance to `.csv` or `.xlsx`.
+- Registrar (Admin): manage students and class schedules in master-detail tabs, add new student or professor accounts, create classes, inspect class attendance rates (flags anything under 75%), view the read-only `Audit_Logs` table, and export master reports.
 
 ## Security & Database Notes
-Passwords are hashed with Argon2id (`argon2-cffi`), and all SQL queries use `%s` parameterization to block SQL injection. Database login details live in `.env` (not committed to git), and the app connects through a restricted `attendance_app` MySQL user that cannot edit or delete `Audit_Logs`.
+Passwords are hashed with BCrypt (`bcrypt`), and all SQL queries use `%s` parameterization to block SQL injection. Database login details live in `.env` (not committed to git), and the app connects through a restricted `attendance_app` MySQL user that cannot edit or delete `Audit_Logs`.
 
 ## Setup
 1. Install Python packages:
@@ -19,12 +19,13 @@ Passwords are hashed with Argon2id (`argon2-cffi`), and all SQL queries use `%s`
    - `Database/Attendance Tracker.sql`
    - `Database/Registrar Migration.sql`
    - `Database/Security_And_Audit_Migration.sql`
+   - `Database/Excusal_Migration.sql`
 3. Copy `.env.example` to `.env` and fill in your MySQL settings.
 4. Hash the demo passwords in the database:
    ```powershell
    python Database/migrate_passwords.py
    ```
-5. Start the app:
+5. Start the app (launches maximized with a built-in Demo Login Cheat Sheet on the login screen):
    ```powershell
    python Interface/GUI.py
    ```

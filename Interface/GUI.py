@@ -12,20 +12,23 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QApplication,
     QFormLayout,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QMainWindow,
     QPushButton,
+    QScrollArea,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
-from DatabaseConnection import check_credentials
+from DatabaseConnection import check_credentials, get_all_demo_accounts
 from ProfessorPage import ProfessorPage
 from RegistrarPage import RegistrarPage
 from StudentPage import StudentPage
+from Theme import DARK_THEME_QSS
 
 
 class RolePage(QWidget):
@@ -33,23 +36,31 @@ class RolePage(QWidget):
 
     def __init__(self):
         super().__init__()
-        title = QLabel("Please select account")
-        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title.setStyleSheet("font-size: 20px; font-weight: bold;")
+        root = QVBoxLayout(self)
+        root.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(60, 40, 60, 40)
-        layout.setSpacing(12)
-        layout.addStretch()
+        card = QFrame()
+        card.setObjectName("CardFrame")
+        card.setFixedWidth(440)
+        layout = QVBoxLayout(card)
+        layout.setContentsMargins(32, 32, 32, 32)
+        layout.setSpacing(14)
+
+        title = QLabel("CSCI 380 Attendance Tracker")
+        title.setObjectName("TitleLabel")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        subtitle = QLabel("Select your account type to sign in")
+        subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
-        layout.addSpacing(16)
+        layout.addWidget(subtitle)
+        layout.addSpacing(8)
 
         for role in ("Student", "Professor", "Admin"):
-            button = QPushButton(role)
-            button.setMinimumHeight(40)
-            button.clicked.connect(lambda _, r=role: self.role_selected.emit(r))
-            layout.addWidget(button)
-        layout.addStretch()
+            btn = QPushButton(role)
+            btn.setMinimumHeight(46)
+            btn.clicked.connect(lambda _, r=role: self.role_selected.emit(r))
+            layout.addWidget(btn)
+        root.addWidget(card)
 
 
 class LoginPage(QWidget):
@@ -59,41 +70,73 @@ class LoginPage(QWidget):
     def __init__(self):
         super().__init__()
         self.role = ""
-        self.title = QLabel()
-        self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.title.setStyleSheet("font-size: 20px; font-weight: bold;")
+        self.setup_ui()
 
+    def setup_ui(self):
+        split = QHBoxLayout(self)
+        split.setContentsMargins(40, 30, 40, 30)
+        split.setSpacing(28)
+
+        # left: login form card
+        left_wrap = QVBoxLayout()
+        left_wrap.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        card = QFrame()
+        card.setObjectName("CardFrame")
+        card.setFixedWidth(440)
+        form_box = QVBoxLayout(card)
+        form_box.setContentsMargins(28, 28, 28, 28)
+        form_box.setSpacing(12)
+
+        self.title = QLabel("Login")
+        self.title.setObjectName("TitleLabel")
+        self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.username_input = QLineEdit()
         self.password_input = QLineEdit()
         self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
+
         form = QFormLayout()
-        form.addRow("Email / Username:", self.username_input)
+        form.addRow("Email / Name:", self.username_input)
         form.addRow("Password:", self.password_input)
 
         self.message = QLabel("")
+        self.message.setObjectName("WarningLabel")
         self.message.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.message.setStyleSheet("color: #c0392b;")
 
-        back_button = QPushButton("Back")
-        login_button = QPushButton("Log in")
-        login_button.setDefault(True)
-        buttons = QHBoxLayout()
-        buttons.addWidget(back_button)
-        buttons.addWidget(login_button)
+        back_btn = QPushButton("Back")
+        back_btn.setObjectName("SecondaryBtn")
+        login_btn = QPushButton("Log in")
+        login_btn.setDefault(True)
+        btns = QHBoxLayout()
+        btns.addWidget(back_btn)
+        btns.addWidget(login_btn)
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(60, 40, 60, 40)
-        layout.setSpacing(12)
-        layout.addStretch()
-        layout.addWidget(self.title)
-        layout.addSpacing(16)
-        layout.addLayout(form)
-        layout.addWidget(self.message)
-        layout.addLayout(buttons)
-        layout.addStretch()
+        form_box.addWidget(self.title)
+        form_box.addLayout(form)
+        form_box.addWidget(self.message)
+        form_box.addLayout(btns)
+        left_wrap.addWidget(card)
+        split.addLayout(left_wrap, 1)
 
-        back_button.clicked.connect(self.back_requested.emit)
-        login_button.clicked.connect(self.attempt_login)
+        # right: scrollable demo credentials cheat sheet
+        cheat_card = QFrame()
+        cheat_card.setObjectName("CardFrame")
+        cheat_layout = QVBoxLayout(cheat_card)
+        cheat_layout.setContentsMargins(16, 16, 16, 16)
+        cheat_title = QLabel("Demo Login Cheat Sheet")
+        cheat_title.setObjectName("SectionLabel")
+        cheat_layout.addWidget(cheat_title)
+
+        self.cheat_scroll = QScrollArea()
+        self.cheat_scroll.setWidgetResizable(True)
+        self.cheat_container = QWidget()
+        self.cheat_list_layout = QVBoxLayout(self.cheat_container)
+        self.cheat_list_layout.setSpacing(8)
+        self.cheat_scroll.setWidget(self.cheat_container)
+        cheat_layout.addWidget(self.cheat_scroll)
+        split.addWidget(cheat_card, 1)
+
+        back_btn.clicked.connect(self.back_requested.emit)
+        login_btn.clicked.connect(self.attempt_login)
         self.username_input.returnPressed.connect(self.password_input.setFocus)
         self.password_input.returnPressed.connect(self.attempt_login)
 
@@ -103,7 +146,40 @@ class LoginPage(QWidget):
         self.username_input.clear()
         self.password_input.clear()
         self.message.clear()
+        self.load_cheat_sheet()
         self.username_input.setFocus()
+
+    def load_cheat_sheet(self):
+        while self.cheat_list_layout.count():
+            item = self.cheat_list_layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+
+        accounts = [a for a in get_all_demo_accounts() if a["role"] == self.role]
+        for acc in accounts:
+            row = QFrame()
+            row.setStyleSheet("background-color: #0f172a; border-radius: 6px; padding: 6px;")
+            rl = QHBoxLayout(row)
+            info = QLabel(f"<b>{acc['name']}</b><br>{acc['login']}  |  {acc['password']}")
+            copy_btn = QPushButton("Copy")
+            copy_btn.setObjectName("SecondaryBtn")
+            copy_btn.clicked.connect(lambda _, u=acc["login"], p=acc["password"]: self.copy_creds(u, p))
+            fill_btn = QPushButton("Fill Login")
+            fill_btn.clicked.connect(lambda _, u=acc["login"], p=acc["password"]: self.fill_creds(u, p))
+            rl.addWidget(info, 1)
+            rl.addWidget(copy_btn)
+            rl.addWidget(fill_btn)
+            self.cheat_list_layout.addWidget(row)
+        self.cheat_list_layout.addStretch()
+
+    def copy_creds(self, username, password):
+        QApplication.clipboard().setText(f"{username}\n{password}")
+        self.message.setText(f"Copied {username} credentials to clipboard.")
+
+    def fill_creds(self, username, password):
+        self.username_input.setText(username)
+        self.password_input.setText(password)
+        self.message.setText("Filled! Click Log in.")
 
     def attempt_login(self):
         username = self.username_input.text().strip()
@@ -123,8 +199,7 @@ class LoginPage(QWidget):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Attendance Tracker")
-        self.resize(440, 360)
+        self.setWindowTitle("CSCI 380 Attendance Tracker")
 
         self.role_page = RolePage()
         self.login_page = LoginPage()
@@ -145,27 +220,21 @@ class MainWindow(QMainWindow):
         self.registrar_page.logout_button.clicked.connect(self.show_roles)
 
     def show_roles(self):
-        self.resize(440, 360)
         self.stack.setCurrentWidget(self.role_page)
 
     def show_login(self, role):
-        self.resize(440, 360)
         self.login_page.set_role(role)
         self.stack.setCurrentWidget(self.login_page)
 
     def show_dashboard(self, user):
-        # route each role to its own dashboard
         role = user["role"]
         if role == "Student":
-            self.resize(620, 520)
             self.student_page.load_student(user["user_id"], user["name"])
             self.stack.setCurrentWidget(self.student_page)
         elif role == "Professor":
-            self.resize(840, 540)
             self.professor_page.load_professor(user["user_id"], user["name"])
             self.stack.setCurrentWidget(self.professor_page)
         elif role == "Admin":
-            self.resize(840, 600)
             self.registrar_page.load_dashboard(user["name"])
             self.stack.setCurrentWidget(self.registrar_page)
 
@@ -176,6 +245,7 @@ class MainWindow(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    app.setStyleSheet(DARK_THEME_QSS)
     window = MainWindow()
-    window.show()
+    window.showMaximized()
     sys.exit(app.exec())
