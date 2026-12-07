@@ -26,7 +26,7 @@ def draw_qr_box(frame: np.ndarray, points: np.ndarray) -> np.ndarray:
 
 # prevents the camera from scanning the same student over and over every second
 class ScanCooldown:
-    def __init__(self, cooldown_seconds: int = 4):
+    def __init__(self, cooldown_seconds: int = 3):
         self.cooldown_seconds = cooldown_seconds
         self.last_scans: dict[int, float] = {}
 
