@@ -39,7 +39,7 @@ class ProfessorPage(QWidget):
         self.professor_id = 0
         self.professor_name = ""
         self.cap = None
-        # webcam timer runs every 30ms so the UI stays responsive
+        # poll webcam every 30ms
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.read_camera_frame)
         self.cooldown = ScanCooldown(cooldown_seconds=3)
@@ -90,7 +90,7 @@ class ProfessorPage(QWidget):
         cols = QHBoxLayout()
         cols.setSpacing(14)
 
-        # column 1: roll call roster
+        # roll call table
         roster_card = QFrame()
         roster_card.setObjectName("CardFrame")
         rl = QVBoxLayout(roster_card)
@@ -106,7 +106,7 @@ class ProfessorPage(QWidget):
         rl.addWidget(self.roster_table)
         cols.addWidget(roster_card, 3)
 
-        # column 2: webcam QR scanner
+        # webcam QR scanner
         cam_card = QFrame()
         cam_card.setObjectName("CardFrame")
         cl = QVBoxLayout(cam_card)
@@ -131,7 +131,7 @@ class ProfessorPage(QWidget):
         cl.addWidget(self.cam_status)
         cols.addWidget(cam_card, 2)
 
-        # column 3: absence contest inbox side panel
+        # absence requests inbox
         inbox_card = QFrame()
         inbox_card.setObjectName("CardFrame")
         il = QVBoxLayout(inbox_card)

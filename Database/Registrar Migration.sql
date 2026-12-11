@@ -1,5 +1,4 @@
--- Run once after creating the original Attandance_Tracker schema.
--- Supports student schedules and class/date-specific attendance reporting.
+-- Run once after Attendance Tracker.sql to add student schedules and per-class/date attendance.
 
 CREATE TABLE IF NOT EXISTS StudentClasses (
     enrollment_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -24,8 +23,8 @@ ALTER TABLE Attandance
 CREATE INDEX idx_attendance_class_date
     ON Attandance(class_id, attendance_date);
 
--- Sample Registrar data (assumes the provided seed data uses student IDs 1-7
--- and class IDs 1-7). INSERT IGNORE makes enrollments safe to rerun.
+-- Sample enrollments for seeded students (1-7) and classes (1-7).
+-- INSERT IGNORE makes it safe to re-run.
 INSERT IGNORE INTO StudentClasses (student_id, class_id) VALUES
     (1, 1),
     (1, 2),
@@ -42,8 +41,7 @@ INSERT IGNORE INTO StudentClasses (student_id, class_id) VALUES
     (7, 6),
     (7, 7);
 
--- Example class attendance for today. The NOT EXISTS checks prevent duplicate
--- sample attendance rows if this seed section is run more than once.
+-- Sample attendance for today; skips rows that already exist.
 INSERT INTO Attandance
     (student_id, class_id, attendance_date, student_confirmation, professor_confirmation)
 SELECT sample.student_id, sample.class_id, CURRENT_DATE,

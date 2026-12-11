@@ -68,7 +68,7 @@ class RegistrarPage(QWidget):
         split = QHBoxLayout(tab)
         split.setSpacing(14)
 
-        # left: search students or professors + add user buttons
+        # search bar and people table on the left
         left_card = QFrame()
         left_card.setObjectName("CardFrame")
         ll = QVBoxLayout(left_card)
@@ -99,7 +99,7 @@ class RegistrarPage(QWidget):
         ll.addWidget(self.people_table)
         split.addWidget(left_card, 3)
 
-        # right: selected student's schedule & quick enrollment
+        # selected student's schedule on the right
         right_card = QFrame()
         right_card.setObjectName("CardFrame")
         rl = QVBoxLayout(right_card)

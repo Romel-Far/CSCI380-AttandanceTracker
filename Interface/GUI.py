@@ -77,7 +77,7 @@ class LoginPage(QWidget):
         split.setContentsMargins(40, 30, 40, 30)
         split.setSpacing(28)
 
-        # left: login form card
+        # login form on the left
         left_wrap = QVBoxLayout()
         left_wrap.setAlignment(Qt.AlignmentFlag.AlignCenter)
         card = QFrame()
@@ -117,7 +117,7 @@ class LoginPage(QWidget):
         left_wrap.addWidget(card)
         split.addLayout(left_wrap, 1)
 
-        # right: scrollable demo credentials cheat sheet
+        # scrollable demo account list on the right
         cheat_card = QFrame()
         cheat_card.setObjectName("CardFrame")
         cheat_layout = QVBoxLayout(cheat_card)

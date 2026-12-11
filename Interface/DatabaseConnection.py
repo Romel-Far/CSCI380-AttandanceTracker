@@ -86,7 +86,7 @@ def check_credentials(username, password, role):
 
 
 def get_all_demo_accounts():
-    # pulls all accounts from the DB so the login cheat sheet stays in sync
+    # load all demo accounts for the login screen
     conn = get_connection()
     if not conn or not conn.is_connected():
         return []

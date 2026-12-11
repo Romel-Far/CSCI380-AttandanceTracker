@@ -1,4 +1,4 @@
-# Modern dark slate theme for fullscreen/maximized desktop use
+# Dark theme stylesheet for the app
 
 DARK_THEME_QSS = """
 QMainWindow, QWidget, QDialog {

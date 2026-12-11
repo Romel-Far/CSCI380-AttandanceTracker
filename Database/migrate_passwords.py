@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# default demo passwords used when resetting or migrating accounts
+# default passwords for demo accounts
 DEMO_PASSWORDS = {
     "Students": "StudentDemo123!",
     "Professors": "DemoPass123!",
@@ -18,7 +18,7 @@ def hash_pw(plain_text):
 
 
 def migrate_table(cursor, table, id_col, pw_col, default_pw):
-    # re-hash any non-bcrypt passwords (plaintext or old argon2) into bcrypt
+    # hash any plaintext or old argon2 passwords with bcrypt
     cursor.execute(f"SELECT {id_col}, {pw_col} FROM {table}")
     updated = 0
     for row_id, current in cursor.fetchall():

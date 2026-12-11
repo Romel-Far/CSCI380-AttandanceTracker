@@ -68,7 +68,7 @@ class StudentPage(QWidget):
         row = QHBoxLayout()
         row.setSpacing(14)
 
-        # card 1: overall donut chart
+        # overall attendance donut chart
         donut_card = QFrame()
         donut_card.setObjectName("CardFrame")
         dl = QVBoxLayout(donut_card)
@@ -82,7 +82,7 @@ class StudentPage(QWidget):
         dl.addWidget(self.stats_label)
         row.addWidget(donut_card, 1)
 
-        # card 2: per-class bar chart
+        # per-class bar chart
         bar_card = QFrame()
         bar_card.setObjectName("CardFrame")
         bl = QVBoxLayout(bar_card)
@@ -93,7 +93,7 @@ class StudentPage(QWidget):
         bl.addWidget(self.bar_chart, 1)
         row.addWidget(bar_card, 2)
 
-        # card 3: QR badge with Enlarge button for easy phone scanning
+        # QR badge with enlarge button for phone scanning
         qr_card = QFrame()
         qr_card.setObjectName("CardFrame")
         ql = QVBoxLayout(qr_card)
@@ -213,7 +213,7 @@ class StudentPage(QWidget):
         layout = QVBoxLayout(dlg)
         layout.setContentsMargins(28, 28, 28, 28)
 
-        # bright white frame so phone cameras read it cleanly even in dark mode
+        # white background makes it easier for phone cameras to scan in dark mode
         white_box = QLabel()
         white_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
         white_box.setStyleSheet("background-color: #ffffff; padding: 24px; border-radius: 12px;")

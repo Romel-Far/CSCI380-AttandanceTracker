@@ -50,9 +50,7 @@ CREATE TABLE Attandance (
 );
 
 
--- =========================================
--- 1. STUDENTS TABLE
--- =========================================
+-- Seed students
 
 INSERT INTO Students
 (student_id, student_name, student_email, grade_level, Accommodation, is_attending)
@@ -66,9 +64,7 @@ VALUES
 (7, 'Liam Davis', 'liam.davis@school.edu', 11, FALSE, TRUE);
 
 
--- =========================================
--- 2. PROFESSORS TABLE
--- =========================================
+-- Seed professors
 
 INSERT INTO Professors
 (professor_id, professor_name, professor_email, professor_password, department, is_teaching)
@@ -82,9 +78,7 @@ VALUES
 (7, 'Dr. David Taylor', 'dtaylor@school.edu', 'DemoPass123!', 'Art', TRUE);
 
 
--- =========================================
--- 3. REGISTRAR TABLE
--- =========================================
+-- Seed registrar accounts
 
 INSERT INTO Registrar
 (registrar_name, registrar_password)
@@ -98,9 +92,7 @@ VALUES
 ('Victoria Clark', 'RegistrarDemo123!');
 
 
--- =========================================
--- 4. CLASSES TABLE
--- =========================================
+-- Seed classes
 
 INSERT INTO Classes
 (class_name, class_level, size, professor_id)
@@ -112,17 +104,3 @@ VALUES
 ('Introduction to Programming', 11, 20, 5),
 ('Physical Education', 9, 30, 6),
 ('Digital Art', 10, 18, 7);
-
-
-
-
-
-
-
-
-
-
-
-
-
-

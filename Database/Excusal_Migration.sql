@@ -1,5 +1,4 @@
--- Adds Excusal_Requests so students can contest Absent/Tardy records
--- and professors can approve or deny them from their inbox.
+-- Creates Excusal_Requests for student absence/tardy appeals and professor review.
 
 USE Attandance_Tracker;
 
